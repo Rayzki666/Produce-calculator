@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1210" id="metaTheme">
+  <meta name="description" content="Fast offline calculators for NZ fresh produce pricing, unit conversion and promo funding.">
+  <title>Produce Calc NZ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ProduceCalc">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>Produce Calc <span class="nz">NZ</span></h1>
+  <button id="themeBtn" type="button" aria-label="Toggle light/dark mode">☀</button>
+</header>
+
+<main>
+
+  <!-- ============ PRICING ============ -->
+  <section id="tab-pricing" class="tab-panel">
+
+    <details class="card" id="card-gp" open>
+      <summary>GP% Calculator</summary>
+      <div class="body">
+        <div class="seg" id="gp-unit" role="group" aria-label="Price basis">
+          <button type="button" data-val="kg">per kg</button>
+          <button type="button" data-val="carton">per ctn</button>
+          <button type="button" data-val="unit">per unit</button>
+        </div>
+        <p class="note">Enter any two — the third is calculated.</p>
+        <div class="grid2">
+          <div class="field" data-for="gp-cost">
+            <label for="gp-cost">Cost price $</label>
+            <div class="input-wrap">
+              <input id="gp-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field" data-for="gp-sell">
+            <label for="gp-sell">Sell price $</label>
+            <div class="input-wrap">
+              <input id="gp-sell" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field span2" data-for="gp-gp">
+            <label for="gp-gp">GP %</label>
+            <div class="input-wrap">
+              <input id="gp-gp" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="gp-main">—</div>
+          <div class="result-sub" id="gp-sub"></div>
+          <button class="copy" type="button" data-copy="gp">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="card-gst">
+      <summary>GST Quick Calc</summary>
+      <div class="body">
+        <div class="seg" id="gst-dir" role="group" aria-label="GST direction">
+          <button type="button" data-val="add">excl → incl</button>
+          <button type="button" data-val="remove">incl → excl</button>
+        </div>
+        <div class="field">
+          <label for="gst-price">Price $</label>
+          <div class="input-wrap">
+            <input id="gst-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="gst-main">—</div>
+          <div class="result-sub" id="gst-sub"></div>
+          <button class="copy" type="button" data-copy="gst">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="card-ret">
+      <summary>Retailer Margin</summary>
+      <div class="body">
+        <div class="chips" id="ret-chips"></div>
+        <div class="field">
+          <label for="ret-gp">Target GP % — <span id="ret-name"></span> <span class="muted">(edits are saved)</span></label>
+          <div class="input-wrap">
+            <input id="ret-gp" type="text" inputmode="decimal" autocomplete="off" placeholder="25">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="seg" id="ret-dir" role="group" aria-label="Direction">
+          <button type="button" data-val="toSell">Retail → my sell</button>
+          <button type="button" data-val="toRetail">My sell → retail</button>
+        </div>
+        <div class="field">
+          <label for="ret-price" id="ret-price-label">Target retail price $ (incl GST)</label>
+          <div class="input-wrap">
+            <input id="ret-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="ret-main">—</div>
+          <div class="result-sub" id="ret-sub"></div>
+          <button class="copy" type="button" data-copy="ret">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ CONVERT ============ -->
+  <section id="tab-convert" class="tab-panel" hidden>
+
+    <details class="card" id="card-cv" open>
+      <summary>Carton ↔ kg ↔ Unit</summary>
+      <div class="body">
+        <div class="grid2">
+          <div class="field">
+            <label for="cv-weight">Carton net wt (kg)</label>
+            <div class="input-wrap">
+              <input id="cv-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cv-units">Units / ctn <span class="muted">(opt.)</span></label>
+            <div class="input-wrap">
+              <input id="cv-units" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <p class="note">Enter any one price — the others convert live.</p>
+        <div class="grid3">
+          <div class="field" data-for="cv-carton">
+            <label for="cv-carton">$ / ctn</label>
+            <div class="input-wrap">
+              <input id="cv-carton" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field" data-for="cv-kg">
+            <label for="cv-kg">$ / kg</label>
+            <div class="input-wrap">
+              <input id="cv-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field" data-for="cv-unit">
+            <label for="cv-unit">$ / unit</label>
+            <div class="input-wrap">
+              <input id="cv-unit" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="preset-row">
+          <div class="input-wrap">
+            <input id="cv-preset-name" type="text" autocomplete="off" placeholder="Preset name, e.g. Pineapple 7s">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+          <button id="cv-save" type="button" class="btn">Save preset</button>
+        </div>
+        <div class="chips" id="cv-presets"></div>
+        <div class="results">
+          <div class="result-main" id="cv-main">—</div>
+          <div class="result-sub" id="cv-sub"></div>
+          <button class="copy" type="button" data-copy="cv">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="card-cs">
+      <summary>Count Size</summary>
+      <div class="body">
+        <div class="grid2">
+          <div class="field">
+            <label for="cs-weight">Tray net wt (kg)</label>
+            <div class="input-wrap">
+              <input id="cs-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cs-count">Count (units / tray)</label>
+            <div class="input-wrap">
+              <input id="cs-count" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cs-price">Tray price $ <span class="muted">(opt.)</span></label>
+          <div class="input-wrap">
+            <input id="cs-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="cs-main">—</div>
+          <div class="result-sub" id="cs-sub"></div>
+          <button class="copy" type="button" data-copy="cs">Copy result</button>
+        </div>
+        <div class="field">
+          <label for="cs-compare">Compare counts <span class="muted">(comma-separated)</span></label>
+          <div class="input-wrap">
+            <input id="cs-compare" type="text" autocomplete="off" placeholder="20, 24, 30">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <table class="compare" id="cs-table" hidden>
+          <thead><tr><th>Count</th><th>g / fruit</th><th>$ / fruit</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="card" id="card-pl">
+      <summary>Pallet &amp; Truck</summary>
+      <div class="body">
+        <div class="grid2">
+          <div class="field">
+            <label for="pl-ti">TI (ctns / layer)</label>
+            <div class="input-wrap">
+              <input id="pl-ti" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pl-hi">HI (layers)</label>
+            <div class="input-wrap">
+              <input id="pl-hi" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pl-weight">Carton net wt (kg)</label>
+            <div class="input-wrap">
+              <input id="pl-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pl-truck">Pallets / truck <span class="muted">(opt.)</span></label>
+            <div class="input-wrap">
+              <input id="pl-truck" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pl-price">$ / carton <span class="muted">(opt.)</span></label>
+          <div class="input-wrap">
+            <input id="pl-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="pl-main">—</div>
+          <div class="result-sub" id="pl-sub"></div>
+          <button class="copy" type="button" data-copy="pl">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ PROMO ============ -->
+  <section id="tab-promo" class="tab-panel" hidden>
+
+    <details class="card" id="card-pf" open>
+      <summary>Promo Funding</summary>
+      <div class="body">
+        <div class="grid2">
+          <div class="field">
+            <label for="pf-retail">Promo retail $ (incl GST)</label>
+            <div class="input-wrap">
+              <input id="pf-retail" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-gp">Retailer GP %</label>
+            <div class="input-wrap">
+              <input id="pf-gp" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-sell">Normal sell price $</label>
+            <div class="input-wrap">
+              <input id="pf-sell" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-percarton">Units / kg per ctn</label>
+            <div class="input-wrap">
+              <input id="pf-percarton" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-volume">Promo volume <span class="muted">(opt.)</span></label>
+            <div class="input-wrap">
+              <input id="pf-volume" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-cost">Your cost $ <span class="muted">(opt.)</span></label>
+            <div class="input-wrap">
+              <input id="pf-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result-main" id="pf-main">—</div>
+          <div class="result-sub" id="pf-sub"></div>
+          <button class="copy" type="button" data-copy="pf">Copy result</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="card-md">
+      <summary>Markdown vs Dump</summary>
+      <div class="body">
+        <div class="grid2">
+          <div class="field">
+            <label for="md-cost">Cost $ / unit·kg</label>
+            <div class="input-wrap">
+              <input id="md-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="md-qty">Qty on hand</label>
+            <div class="input-wrap">
+              <input id="md-qty" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="md-price">Markdown sell $</label>
+            <div class="input-wrap">
+              <input id="md-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="md-st">Sell-through %</label>
+            <div class="input-wrap">
+              <input id="md-st" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <button class="clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="md-dump">Dump cost $ / unit·kg <span class="muted">(opt.)</span></label>
+          <div class="input-wrap">
+            <input id="md-dump" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <button class="clear" type="button" aria-label="Clear">&times;</button>
+          </div>
+        </div>
+        <div class="duo">
+          <div class="scenario" id="md-box-markdown">
+            <h4>Markdown</h4>
+            <div class="lines" id="md-lines-markdown"></div>
+            <div class="total" id="md-total-markdown">—</div>
+          </div>
+          <div class="scenario" id="md-box-dump">
+            <h4>Dump</h4>
+            <div class="lines" id="md-lines-dump"></div>
+            <div class="total" id="md-total-dump">—</div>
+          </div>
+        </div>
+        <div class="verdict" id="md-verdict"></div>
+        <button class="copy" type="button" data-copy="md">Copy result</button>
+      </div>
+    </details>
+
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button type="button" data-tab="pricing" class="active" aria-label="Pricing">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15.5 8.5c-.8-.9-2.1-1.3-3.5-1.3-1.7 0-3 .9-3 2.3 0 3 6.5 1.6 6.5 4.7 0 1.4-1.3 2.3-3.5 2.3-1.4 0-2.7-.5-3.5-1.3"/></svg>
+    <span>Pricing</span>
+  </button>
+  <button type="button" data-tab="convert" aria-label="Convert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M14 3l4 4-4 4M20 17H7M10 13l-4 4 4 4"/></svg>
+    <span>Convert</span>
+  </button>
+  <button type="button" data-tab="promo" aria-label="Promo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+    <span>Promo</span>
+  </button>
+</nav>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
